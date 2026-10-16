@@ -36,6 +36,7 @@ Sucesso significa uma turma chegando ao WhatsApp já confiando na empresa e ente
 ## Capabilities and Constraints
 
 - **Escopo confirmado:** o site continua sendo só a landing page. Sem carrinho, checkout, catálogo com preços nem páginas extras.
+- **Prévia da arte na caneca (desde 16/10/2026):** o site tem um simulador em 3D onde a pessoa envia a arte, vê como fica em serigrafia na caneca e baixa uma amostra virtual em .jpg. O processamento é todo no navegador: nenhuma imagem é enviada ou guardada pela Avanti, e o arquivo chega pelo WhatsApp só se a pessoa quiser.
 - **Stack existente:** HTML, CSS e JavaScript puros, sem framework, sem build e sem `npm install`. A página funciona sem JavaScript (sem JS só se perdem o toggle de tema, o menu mobile e a troca dos placeholders). Publicada estaticamente na Vercel a partir da pasta `site/`; `dev-server.js` é só para desenvolvimento local.
 - **Configuração editável por quem não programa:** contato, prazos e pagamento ficam em `site/js/config.js`. Campo em branco esconde a frase que depende dele; nenhum colchete aparece para o visitante.
 - **Instagram:** a API não informa quais posts estão fixados, então a lista de posts em `site/js/instagram.js` é curada à mão.

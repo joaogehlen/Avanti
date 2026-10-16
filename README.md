@@ -162,13 +162,22 @@ o mesmo nome de arquivo e o site continua funcionando.
   JavaScript os botões somem e a foto aparece inteira.
 - **A caneca da seção "Gire e veja de perto" é 3D de verdade.** Em `site/js/caneca3d.js`, o
   three.js monta a caneca seguindo o modelo do fabricante (parede reta, lábio rolado na
-  boca, base escalonada e alça de vareta presa por dois discos). A arte impressa é o
-  **próprio banner da marca** (`img/fundo.jpg`), aplicado numa faixa que dá a volta no
-  corpo: na caneca preta em modo `screen`, para o fundo do padrão sumir no corpo escuro, e
-  na branca em escala de cinza invertida com `multiply`, virando tinta escura sobre o claro.
+  boca, base escalonada e alça de vareta presa por dois discos).
+
+  **O visitante envia a própria arte.** O botão "Enviar sua arte" abre o seletor de imagem e
+  o arquivo é processado no navegador, sem sair do aparelho: vira serigrafia de uma cor só,
+  com retícula de pontos a 45°, como na impressão de tela. O programa mede a imagem antes de
+  reticular: arte clara (traço escuro sobre fundo branco) imprime o traço; foto escura, na
+  caneca preta, imprime a luz. Enquanto ninguém envia nada, a caneca usa o grafite da marca
+  (`img/fundo.jpg`). A frente leva a arte e o verso, o logo da Avanti.
+
+  **Amostra virtual em .jpg.** Depois do envio aparece o botão "Baixar amostra", que monta um
+  arquivo 1200x1600 com frente e verso renderizados, o volume da caneca, a cor escolhida e o
+  bloco "O que verificar na arte". É o que a pessoa manda no WhatsApp para aprovar o layout.
+
   Dá para arrastar com o dedo ou o mouse para girar, usar as setas do teclado e alternar as
   cores. Sem WebGL, sem o three.js ou com "reduzir movimento", fica a foto que já está no
-  HTML.
+  HTML, e o botão de envio nem aparece.
 - **O banner da abertura é um muro que dá para pintar.** Em `site/js/muro3d.js`, o three.js
   (WebGL) desenha a arte da marca e deixa o visitante passar o spray com o cursor ou o dedo:
   o grafite acende no rastro e vai secando. Sem ninguém mexendo, uma lata invisível pinta

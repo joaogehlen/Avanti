@@ -518,7 +518,8 @@ a { color: inherit; }
 }
 .kit__controle[hidden] { display: none; }
 .kit__controle button,
-.caneca3d__cores button {
+.caneca3d__cores button,
+.caneca3d__acoes button {
   min-height: 48px;
   padding: 0.3em 0.8em 0.16em;
   font-family: var(--f-cartaz);
@@ -533,9 +534,11 @@ a { color: inherit; }
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .kit__controle button:hover,
-.caneca3d__cores button:hover { background: rgba(18, 16, 20, 0.08); }
+.caneca3d__cores button:hover,
+.caneca3d__acoes button:hover { background: rgba(18, 16, 20, 0.08); }
 .kit__controle button[aria-pressed="true"],
-.caneca3d__cores button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+.caneca3d__cores button[aria-pressed="true"],
+.caneca3d__acoes .caneca3d__principal { background: var(--tinta); color: var(--papel); }
 .kit__chamada {
   font-family: var(--f-cartaz);
   font-size: clamp(1.5rem, 2vw, 1.9rem);
@@ -591,6 +594,20 @@ a { color: inherit; }
   font-size: 0.8125rem;
   font-weight: 700;
   font-stretch: 88%;
+}
+.caneca3d__acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.caneca3d__acoes[hidden] { display: none; }
+.caneca3d__estado { font-size: 0.875rem; line-height: 1.45; color: var(--tinta-3); max-width: 44ch; }
+/* o campo de arquivo existe para leitores de tela e para o teclado, mas quem aparece é o botão */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .caneca3d__dica { font-size: 0.9375rem; font-weight: 600; color: var(--tinta-3); }
 
