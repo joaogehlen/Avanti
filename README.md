@@ -161,8 +161,8 @@ o mesmo nome de arquivo e o site continua funcionando.
   mesma foto real (`moletom.jpg`), onde a arte da arara aparece nos três produtos. Sem
   JavaScript os botões somem e a foto aparece inteira.
 - **A caneca da seção "Gire e veja de perto" é 3D de verdade.** Em `site/js/caneca3d.js`, o
-  three.js monta a caneca térmica seguindo as fotos (corpo que abre para cima, lábio,
-  frisos, tampa e alça de chapa com rebites). A impressão no corpo é um **recorte das fotos
+  three.js monta a caneca seguindo o modelo do fabricante (parede reta, lábio rolado na
+  boca, base escalonada e alça de vareta presa por dois discos). A impressão no corpo é um **recorte das fotos
   reais**: a preta usa `img/caneca3.jpg` e a branca, `img/caneca2.jpg`. O recorte e o ponto
   de onde sai a cor de fundo ficam no objeto `FOTOS`, no topo do arquivo, em frações de 0 a
   1 da imagem; trocar a foto é mexer só ali. Dá para arrastar com o dedo ou o mouse para

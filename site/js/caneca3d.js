@@ -107,13 +107,35 @@
         var sw = img.width * f.corte[2];
         var sh = img.height * f.corte[3];
         // duas faces, como a impressão que dá a volta na caneca
+        var painel = 512;
+        var alvoH = tela.height * 0.66;
+        var alvoW = alvoH * (sw / sh);
+        if (alvoW > painel * 0.82) { alvoW = painel * 0.82; alvoH = alvoW * (sh / sw); }
+
+        // o recorte entra com as bordas esfumadas: sem isso a emenda vira
+        // um retângulo mais claro no meio do corpo
+        var selo = document.createElement('canvas');
+        selo.width = Math.round(alvoW);
+        selo.height = Math.round(alvoH);
+        var s = selo.getContext('2d');
+        s.drawImage(img, sx, sy, sw, sh, 0, 0, selo.width, selo.height);
+        s.globalCompositeOperation = 'destination-out';
+        var pena = Math.round(Math.min(selo.width, selo.height) * 0.16);
+        function apagarBorda(x0, y0, x1, y1, rx, ry, rw, rh) {
+          var g = s.createLinearGradient(x0, y0, x1, y1);
+          g.addColorStop(0, 'rgba(0,0,0,1)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          s.fillStyle = g;
+          s.fillRect(rx, ry, rw, rh);
+        }
+        apagarBorda(0, 0, pena, 0, 0, 0, pena, selo.height);
+        apagarBorda(selo.width, 0, selo.width - pena, 0, selo.width - pena, 0, pena, selo.height);
+        apagarBorda(0, 0, 0, pena, 0, 0, selo.width, pena);
+        apagarBorda(0, selo.height, 0, selo.height - pena, 0, selo.height - pena, selo.width, pena);
+
+        // duas faces, como a impressão que dá a volta na caneca
         for (var face = 0; face < 2; face++) {
-          var painel = 512;
-          var alvoH = tela.height * 0.66;
-          var alvoW = alvoH * (sw / sh);
-          if (alvoW > painel * 0.82) { alvoW = painel * 0.82; alvoH = alvoW * (sh / sw); }
-          ctx.drawImage(img, sx, sy, sw, sh,
-            face * painel + (painel - alvoW) / 2, (tela.height - alvoH) / 2, alvoW, alvoH);
+          ctx.drawImage(selo, face * painel + (painel - alvoW) / 2, (tela.height - alvoH) / 2);
         }
       }
       textura.needsUpdate = true;
@@ -149,74 +171,61 @@
     cena.add(contorno);
 
     /* ---------- a caneca ----------
-       Medida pelas fotos: copo alto de alumínio que ABRE para cima,
-       lábio saliente na boca, frisos no terço de baixo e alça de chapa
-       retangular presa por dois rebites. */
+       Copo reto de alumínio, como o modelo da Avanti: parede quase vertical,
+       lábio rolado na boca, base escalonada e alça de vareta redonda presa
+       por dois discos, e boca aberta, sem nenhuma peça por cima. */
     var grupo = new THREE.Group();
     cena.add(grupo);
 
-    var matCorpo = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.42, metalness: 0.22 });
-    var matMetal = new THREE.MeshStandardMaterial({ color: FOTOS[cor].metal, roughness: 0.34, metalness: 0.6 });
-    var matTampa = new THREE.MeshStandardMaterial({ color: 0x15141a, roughness: 0.8, metalness: 0.08 });
+    var matCorpo = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.62, metalness: 0.18 });
+    var matMetal = new THREE.MeshStandardMaterial({ color: FOTOS[cor].metal, roughness: 0.55, metalness: 0.3 });
 
     function p(x, y) { return new THREE.Vector2(x, y); }
 
-    // base: fundo, curva e os três frisos
+    // base: pé arredondado e dois degraus até a parede
     var perfilBase = [
-      p(0.00, -1.36), p(0.46, -1.36), p(0.56, -1.31), p(0.60, -1.22),
-      p(0.655, -1.15), p(0.60, -1.08),
-      p(0.665, -1.00), p(0.61, -0.93),
-      p(0.675, -0.85), p(0.63, -0.78)
+      p(0.00, -1.32), p(0.34, -1.33), p(0.52, -1.28), p(0.62, -1.19),
+      p(0.66, -1.10),
+      p(0.71, -1.06), p(0.71, -0.99),
+      p(0.76, -0.95), p(0.76, -0.88)
     ];
-    // corpo: abre para cima, é onde a arte é impressa
-    var perfilCorpo = [p(0.63, -0.78), p(0.675, -0.40), p(0.72, 0.15), p(0.765, 0.70), p(0.80, 1.02)];
-    // lábio da boca, saliente
-    var perfilLabio = [p(0.80, 1.02), p(0.865, 1.08), p(0.875, 1.16), p(0.845, 1.19), p(0.80, 1.15)];
+    // corpo: parede reta, com pouquíssima conicidade, é onde a arte é impressa
+    var perfilCorpo = [p(0.76, -0.88), p(0.775, -0.30), p(0.79, 0.35), p(0.80, 0.98)];
+    // lábio rolado da boca
+    var perfilLabio = [
+      p(0.80, 0.98), p(0.845, 1.00), p(0.865, 1.05), p(0.855, 1.10),
+      p(0.80, 1.12), p(0.74, 1.10), p(0.735, 1.05), p(0.75, 1.01)
+    ];
 
     grupo.add(new THREE.Mesh(new THREE.LatheGeometry(perfilBase, 80), matMetal));
     grupo.add(new THREE.Mesh(new THREE.LatheGeometry(perfilCorpo, 80), matCorpo));
     grupo.add(new THREE.Mesh(new THREE.LatheGeometry(perfilLabio, 80), matMetal));
 
-    // tampa preta encaixada na boca, como na caneca escura das fotos
-    // tampa levemente abaulada, encaixada por dentro do lábio
-    var perfilTampa = [p(0.00, 1.13), p(0.42, 1.12), p(0.68, 1.08), p(0.78, 1.04), p(0.79, 0.99)];
-    var tampa = new THREE.Mesh(new THREE.LatheGeometry(perfilTampa, 64), matTampa);
-    grupo.add(tampa);
+    // alça de vareta: um D de cantos vivos, como o da foto
+    var ALTO = 0.60, BAIXO = -0.38, FORA = 1.48, ENCOSTO = 0.80;
+    var curva = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(ENCOSTO, ALTO, 0),
+      new THREE.Vector3(1.16, ALTO + 0.02, 0),
+      new THREE.Vector3(FORA - 0.06, ALTO - 0.06, 0),
+      new THREE.Vector3(FORA, ALTO - 0.22, 0),
+      new THREE.Vector3(FORA, BAIXO + 0.22, 0),
+      new THREE.Vector3(FORA - 0.06, BAIXO + 0.06, 0),
+      new THREE.Vector3(1.16, BAIXO - 0.02, 0),
+      new THREE.Vector3(ENCOSTO, BAIXO, 0)
+    ], false, 'catmullrom', 0.04);
+    grupo.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 120, 0.046, 14, false), matMetal));
 
-    // alça: chapa retangular vazada, no plano que contém o eixo da caneca
-    function chapa(larg, alt, raio) {
-      var f = new THREE.Shape();
-      f.moveTo(raio, 0);
-      f.lineTo(larg - raio, 0);
-      f.quadraticCurveTo(larg, 0, larg, raio);
-      f.lineTo(larg, alt - raio);
-      f.quadraticCurveTo(larg, alt, larg - raio, alt);
-      f.lineTo(raio, alt);
-      f.quadraticCurveTo(0, alt, 0, alt - raio);
-      f.lineTo(0, raio);
-      f.quadraticCurveTo(0, 0, raio, 0);
-      return f;
-    }
-    var forma = chapa(0.54, 1.12, 0.16);
-    var vazio = chapa(0.34, 0.86, 0.12);
-    var buraco = new THREE.Path(vazio.getPoints(40).map(function (v) {
-      return new THREE.Vector2(v.x + 0.13, v.y + 0.13);
-    }));
-    forma.holes.push(buraco);
-    var alca = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, {
-      depth: 0.07, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012,
-      bevelSegments: 2, curveSegments: 14
-    }), matMetal);
-    alca.position.set(0.60, -0.36, -0.035);
-    grupo.add(alca);
-
-    // os dois rebites que prendem a alça
-    var rebiteGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.06, 20);
-    [0.60, -0.26].forEach(function (y) {
-      var rebite = new THREE.Mesh(rebiteGeo, matMetal);
-      rebite.rotation.z = Math.PI / 2;
-      rebite.position.set(0.70, y, 0);
-      grupo.add(rebite);
+    // os dois discos que prendem a alça no corpo
+    var discoGeo = new THREE.CylinderGeometry(0.115, 0.1, 0.07, 24);
+    var pinoGeo = new THREE.SphereGeometry(0.035, 12, 10);
+    [ALTO, BAIXO].forEach(function (y) {
+      var disco = new THREE.Mesh(discoGeo, matMetal);
+      disco.rotation.z = Math.PI / 2;
+      disco.position.set(0.79, y, 0);
+      grupo.add(disco);
+      var pino = new THREE.Mesh(pinoGeo, matMetal);
+      pino.position.set(0.85, y, 0);
+      grupo.add(pino);
     });
 
     // sombra de contato, para a caneca pousar no papel
@@ -229,22 +238,20 @@
     sctx.fillStyle = grad;
     sctx.fillRect(0, 0, 128, 128);
     var sombra = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.9, 1.5),
+      new THREE.PlaneGeometry(3.1, 1.6),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sombraTela), transparent: true, depthWrite: false })
     );
     sombra.rotation.x = -Math.PI / 2;
-    sombra.position.y = -1.37;
+    sombra.position.y = -1.33;
     grupo.add(sombra);
 
-    // a caneca real é esguia: mais alta do que larga
-    grupo.scale.set(0.95, 1.12, 0.95);
-    grupo.rotation.y = -0.45;
+    grupo.scale.set(1, 1.02, 1);
+    grupo.rotation.y = -0.5;
     grupo.rotation.x = 0.05;
 
     function aplicarCor() {
       matCorpo.needsUpdate = true;
       matMetal.color.setHex(FOTOS[cor].metal);
-      tampa.visible = (cor === 'preta');
       var etiqueta = document.querySelector('[data-caneca-etiqueta]');
       if (etiqueta) etiqueta.textContent = FOTOS[cor].etiqueta + ' · arte de uma turma atendida';
       carregarFoto(cor);
