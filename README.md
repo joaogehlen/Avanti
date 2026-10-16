@@ -162,13 +162,13 @@ o mesmo nome de arquivo e o site continua funcionando.
   JavaScript os botões somem e a foto aparece inteira.
 - **A caneca da seção "Gire e veja de perto" é 3D de verdade.** Em `site/js/caneca3d.js`, o
   three.js monta a caneca seguindo o modelo do fabricante (parede reta, lábio rolado na
-  boca, base escalonada e alça de vareta presa por dois discos). A impressão no corpo é um **recorte das fotos
-  reais**: a preta usa `img/caneca3.jpg` e a branca, `img/caneca2.jpg`. O recorte e o ponto
-  de onde sai a cor de fundo ficam no objeto `FOTOS`, no topo do arquivo, em frações de 0 a
-  1 da imagem; trocar a foto é mexer só ali. Dá para arrastar com o dedo ou o mouse para
-  girar, usar as setas do teclado e alternar as cores. Como a arte é de turmas atendidas de
-  verdade, o cartaz ao lado diz isso. Sem WebGL, sem o three.js ou com "reduzir movimento",
-  fica a foto que já está no HTML.
+  boca, base escalonada e alça de vareta presa por dois discos). A arte impressa é o
+  **próprio banner da marca** (`img/fundo.jpg`), aplicado numa faixa que dá a volta no
+  corpo: na caneca preta em modo `screen`, para o fundo do padrão sumir no corpo escuro, e
+  na branca em escala de cinza invertida com `multiply`, virando tinta escura sobre o claro.
+  Dá para arrastar com o dedo ou o mouse para girar, usar as setas do teclado e alternar as
+  cores. Sem WebGL, sem o three.js ou com "reduzir movimento", fica a foto que já está no
+  HTML.
 - **O banner da abertura é um muro que dá para pintar.** Em `site/js/muro3d.js`, o three.js
   (WebGL) desenha a arte da marca e deixa o visitante passar o spray com o cursor ou o dedo:
   o grafite acende no rastro e vai secando. Sem ninguém mexendo, uma lata invisível pinta
