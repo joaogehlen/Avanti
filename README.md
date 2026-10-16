@@ -160,6 +160,12 @@ o mesmo nome de arquivo e o site continua funcionando.
 - **"Uma arte. O kit inteiro."** Os botões Kit / Moletom / Caneca / Tirante dão zoom na
   mesma foto real (`moletom.jpg`), onde a arte da arara aparece nos três produtos. Sem
   JavaScript os botões somem e a foto aparece inteira.
+- **A caneca da seção "Gire e veja de perto" é 3D de verdade.** Em `site/js/caneca3d.js`, o
+  three.js monta a caneca térmica (corpo, aro, base e alça) e imprime a arte em volta. Dá
+  para arrastar com o dedo ou o mouse para girar, usar as setas do teclado e trocar entre
+  preta e branca. A arte impressa é desenhada na hora num canvas, com os dizeres "TERCEIRÃO
+  2026 · SUA TURMA AQUI": é exemplo, nunca a arte de uma turma real. Sem WebGL, sem o
+  three.js ou com "reduzir movimento", fica a foto real que já está no HTML.
 - **O banner da abertura é um muro que dá para pintar.** Em `site/js/muro3d.js`, o three.js
   (WebGL) desenha a arte da marca e deixa o visitante passar o spray com o cursor ou o dedo:
   o grafite acende no rastro e vai secando. Sem ninguém mexendo, uma lata invisível pinta
@@ -247,6 +253,7 @@ Avanti/
 │   ├── js/main.js         ← tema, menu mobile, placeholders
 │   ├── js/instagram.js    ← posts fixados + carrossel
 │   ├── js/muro3d.js       ← muro pintável em WebGL (three.js)
+│   ├── js/caneca3d.js     ← caneca 3D que gira (three.js)
 │   ├── img/               ← imagens otimizadas
 │   ├── img/instagram/     ← recortes quadrados dos posts
 │   ├── vendor/swiper/     ← Swiper 11 (MIT)

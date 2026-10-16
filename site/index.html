@@ -67,6 +67,7 @@
 
   <nav class="menu-mobile" id="menu-mobile" aria-label="Navegação mobile" hidden>
     <a href="#kit">A arte no kit</a>
+    <a href="#caneca">Caneca em 3D</a>
     <a href="#produtos">Produtos</a>
     <a href="#trabalhos">Trabalhos</a>
     <a href="#garantias">Garantias</a>
@@ -133,6 +134,26 @@
       </div>
       <p class="kit__legenda" aria-live="polite" data-kit-legenda>A mesma arte da arara no moletom, na caneca e no tirante da turma.</p>
       <p class="kit__chamada">Monte o kit da sua turma com a gente</p>
+    </div>
+  </section>
+
+  <!-- ============ CANECA EM 3D ============ -->
+  <section class="muro-largura muro secao caneca3d" id="caneca">
+    <div class="cartaz caneca3d__palco" data-caneca-palco>
+      <figure class="caneca3d__foto">
+        <img src="img/caneca3.jpg" alt="Caneca preta Terceirão 2026 com ampulheta desenhada e o nome Dani" width="1000" height="1333" loading="lazy">
+      </figure>
+    </div>
+
+    <div class="cartaz caneca3d__texto rasgo-esq">
+      <h2 class="tarja">Gire e veja de perto.</h2>
+      <p class="texto-grande">A arte dá a volta na caneca inteira. Arraste para girar e ver como fica de todos os lados, antes mesmo de pedir o orçamento.</p>
+      <div class="caneca3d__cores" role="group" aria-label="Cor da caneca" data-caneca-cor hidden>
+        <button type="button" data-cor="preta" aria-pressed="true">Preta</button>
+        <button type="button" data-cor="branca" aria-pressed="false">Branca</button>
+      </div>
+      <p class="caneca3d__dica" data-caneca-dica hidden>Arraste para girar. No teclado, use as setas.</p>
+      <p class="kit__chamada">A arte da sua turma entra no lugar dessa</p>
     </div>
   </section>
 
@@ -403,6 +424,7 @@
       <nav class="rodape__coluna" aria-label="Na página">
         <h2>Na página</h2>
         <a href="#kit">A arte no kit</a>
+        <a href="#caneca">Caneca em 3D</a>
         <a href="#produtos">Produtos</a>
         <a href="#trabalhos">Trabalhos</a>
         <a href="#garantias">Garantias</a>
@@ -443,5 +465,6 @@
 <script src="vendor/swiper/swiper-bundle.min.js"></script>
 <script src="js/instagram.js"></script>
 <script type="module" src="js/muro3d.js"></script>
+<script type="module" src="js/caneca3d.js"></script>
 </body>
 </html>

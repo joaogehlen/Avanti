@@ -517,7 +517,8 @@ a { color: inherit; }
   margin-top: 6px;
 }
 .kit__controle[hidden] { display: none; }
-.kit__controle button {
+.kit__controle button,
+.caneca3d__cores button {
   min-height: 48px;
   padding: 0.3em 0.8em 0.16em;
   font-family: var(--f-cartaz);
@@ -531,8 +532,10 @@ a { color: inherit; }
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
-.kit__controle button:hover { background: rgba(18, 16, 20, 0.08); }
-.kit__controle button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+.kit__controle button:hover,
+.caneca3d__cores button:hover { background: rgba(18, 16, 20, 0.08); }
+.kit__controle button[aria-pressed="true"],
+.caneca3d__cores button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
 .kit__chamada {
   font-family: var(--f-cartaz);
   font-size: clamp(1.5rem, 2vw, 1.9rem);
@@ -549,6 +552,39 @@ a { color: inherit; }
   min-height: 2.9em;
   max-width: 44ch;
 }
+
+/* ---------- caneca em 3D ---------- */
+.caneca3d__palco {
+  grid-column: 1 / span 6;
+  grid-row: 1;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  max-height: 660px;
+  background-color: var(--papel-velho);
+  touch-action: pan-y; /* arrastar gira a caneca, mas a página continua rolando */
+}
+.caneca3d__foto { width: 100%; height: 100%; }
+.caneca3d__foto img { width: 100%; height: 100%; object-fit: cover; }
+.caneca3d__palco.is-3d { cursor: grab; }
+.caneca3d__palco.is-3d .caneca3d__foto { display: none; }
+.caneca3d__palco.is-girando { cursor: grabbing; }
+.caneca3d__tela { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.caneca3d__texto {
+  grid-column: 6 / span 7;
+  grid-row: 1;
+  align-self: center;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding: clamp(28px, 3.2vw, 46px);
+}
+.caneca3d__cores { display: flex; flex-wrap: wrap; gap: 10px; }
+.caneca3d__cores[hidden] { display: none; }
+.caneca3d__dica { font-size: 0.9375rem; font-weight: 600; color: var(--tinta-3); }
 
 /* ---------- produtos: um muro colado, não uma grade de cards ---------- */
 .produto {
@@ -961,6 +997,8 @@ a { color: inherit; }
   .kit__texto { grid-column: 1 / span 12; grid-row: 1; margin: 0 12px; }
   .kit__foto { grid-column: 1 / span 12; grid-row: 2; max-height: none; margin-top: -28px; }
 
+  .caneca3d__palco { grid-column: 1 / span 12; grid-row: 1; aspect-ratio: 1; max-height: none; }
+  .caneca3d__texto { grid-column: 1 / span 12; grid-row: 2; margin: -40px 12px 0; }
   .produtos__cabeca { grid-column: 1 / span 12; grid-row: 1; margin: 0; }
   .produto--moletons { grid-column: 1 / span 12; grid-row: 2; }
   .produto--moletons .produto__foto { aspect-ratio: 4 / 3; }
