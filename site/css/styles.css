@@ -555,12 +555,12 @@ a { color: inherit; }
 
 /* ---------- caneca em 3D ---------- */
 .caneca3d__palco {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 4;
   grid-row: 1;
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  max-height: 660px;
+  aspect-ratio: 5 / 6;
+  max-height: 440px;
   background-color: var(--papel-velho);
   touch-action: pan-y; /* arrastar gira a caneca, mas a página continua rolando */
 }
@@ -572,7 +572,7 @@ a { color: inherit; }
 .caneca3d__tela { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .caneca3d__texto {
-  grid-column: 6 / span 7;
+  grid-column: 5 / span 8;
   grid-row: 1;
   align-self: center;
   z-index: 2;
@@ -997,7 +997,7 @@ a { color: inherit; }
   .kit__texto { grid-column: 1 / span 12; grid-row: 1; margin: 0 12px; }
   .kit__foto { grid-column: 1 / span 12; grid-row: 2; max-height: none; margin-top: -28px; }
 
-  .caneca3d__palco { grid-column: 1 / span 12; grid-row: 1; aspect-ratio: 1; max-height: none; }
+  .caneca3d__palco { grid-column: 1 / span 12; grid-row: 1; aspect-ratio: 4 / 3; max-height: 320px; }
   .caneca3d__texto { grid-column: 1 / span 12; grid-row: 2; margin: -40px 12px 0; }
   .produtos__cabeca { grid-column: 1 / span 12; grid-row: 1; margin: 0; }
   .produto--moletons { grid-column: 1 / span 12; grid-row: 2; }
