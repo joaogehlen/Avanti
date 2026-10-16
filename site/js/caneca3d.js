@@ -49,13 +49,29 @@
     var altura = palco.clientHeight;
     if (!largura || !altura) return;
 
-    var CORES = {
-      preta: { corpo: 0x1b1a1f, tinta: '#F1EEE6', fundo: '#1B1A1F', metal: 0x2a2830 },
-      branca: { corpo: 0xf1eee6, tinta: '#17161A', fundo: '#F1EEE6', metal: 0xd9d4c7 }
+    /* ---------- a impressão: recorte das fotos reais ----------
+       Cada cor usa a foto de uma caneca que a Avanti produziu. O recorte
+       pega só a área impressa; a cor de fundo é amostrada da própria foto,
+       para a emenda com o resto do corpo não aparecer. */
+    var FOTOS = {
+      preta: {
+        src: 'img/caneca3.jpg',
+        corte: [0.36, 0.33, 0.32, 0.30],   // x, y, largura, altura (0 a 1)
+        amostra: [0.42, 0.66],             // ponto do corpo usado como cor de base
+        metal: 0x1d1c21,
+        etiqueta: 'Terceirão 2026'
+      },
+      branca: {
+        src: 'img/caneca2.jpg',
+        corte: [0.44, 0.33, 0.26, 0.26],
+        amostra: [0.50, 0.62],
+        metal: 0xe4ded2,
+        etiqueta: 'Formandos 311 · Terceirão 2026'
+      }
     };
     var cor = 'preta';
+    var imagens = {};
 
-    /* ---------- a arte impressa, desenhada na hora ---------- */
     var tela = document.createElement('canvas');
     tela.width = 1024;
     tela.height = 512;
@@ -64,42 +80,54 @@
     textura.anisotropy = 4;
     if ('colorSpace' in textura) textura.colorSpace = THREE.SRGBColorSpace;
 
+    var leitor = document.createElement('canvas');
+    leitor.width = leitor.height = 1;
+    var lctx = leitor.getContext('2d', { willReadFrequently: true });
+
+    function corDoPonto(img, ponto) {
+      try {
+        lctx.clearRect(0, 0, 1, 1);
+        lctx.drawImage(img, img.width * ponto[0], img.height * ponto[1], 1, 1, 0, 0, 1, 1);
+        var d = lctx.getImageData(0, 0, 1, 1).data;
+        return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+      } catch (e) {
+        return cor === 'preta' ? '#1B1A1F' : '#F1EEE6';
+      }
+    }
+
     function desenharArte() {
-      var c = CORES[cor];
-      ctx.fillStyle = c.fundo;
+      var f = FOTOS[cor];
+      var img = imagens[cor];
+      ctx.fillStyle = img ? corDoPonto(img, f.amostra) : (cor === 'preta' ? '#1B1A1F' : '#F1EEE6');
       ctx.fillRect(0, 0, tela.width, tela.height);
 
-      // duas faces iguais, como a impressão dá a volta na caneca de verdade
-      for (var face = 0; face < 2; face++) {
-        var ox = face * 512;
-        ctx.save();
-        ctx.translate(ox, 0);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = c.tinta;
-
-        ctx.font = '400 112px "League Gothic", "Arial Narrow", sans-serif';
-        ctx.fillText('TER', 256, 150);
-        ctx.fillText('CEI', 256, 248);
-        ctx.fillText('RÃO', 256, 346);
-
-        ctx.font = '400 104px "League Gothic", "Arial Narrow", sans-serif';
-        ctx.fillText('2026', 410, 248);
-
-        // régua fina, como o filete dos cartazes
-        ctx.fillRect(140, 378, 232, 4);
-
-        ctx.font = '700 30px Archivo, system-ui, sans-serif';
-        ctx.fillText('SUA TURMA AQUI', 256, 424);
-        ctx.restore();
+      if (img) {
+        var sx = img.width * f.corte[0];
+        var sy = img.height * f.corte[1];
+        var sw = img.width * f.corte[2];
+        var sh = img.height * f.corte[3];
+        // duas faces, como a impressão que dá a volta na caneca
+        for (var face = 0; face < 2; face++) {
+          var painel = 512;
+          var alvoH = tela.height * 0.66;
+          var alvoW = alvoH * (sw / sh);
+          if (alvoW > painel * 0.82) { alvoW = painel * 0.82; alvoH = alvoW * (sh / sw); }
+          ctx.drawImage(img, sx, sy, sw, sh,
+            face * painel + (painel - alvoW) / 2, (tela.height - alvoH) / 2, alvoW, alvoH);
+        }
       }
       textura.needsUpdate = true;
     }
 
-    // a letra de cartaz só existe depois que a fonte carrega
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(desenharArte);
+    function carregarFoto(nome) {
+      if (imagens[nome]) { desenharArte(); return; }
+      var img = new Image();
+      img.onload = function () { imagens[nome] = img; desenharArte(); };
+      img.onerror = function () { console.warn('[Avanti] foto da caneca nao carregou:', nome); };
+      img.src = FOTOS[nome].src;
     }
     desenharArte();
+    carregarFoto('preta');
 
     /* ---------- cena ---------- */
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -128,7 +156,7 @@
     cena.add(grupo);
 
     var matCorpo = new THREE.MeshStandardMaterial({ map: textura, roughness: 0.42, metalness: 0.22 });
-    var matMetal = new THREE.MeshStandardMaterial({ color: CORES[cor].metal, roughness: 0.34, metalness: 0.6 });
+    var matMetal = new THREE.MeshStandardMaterial({ color: FOTOS[cor].metal, roughness: 0.34, metalness: 0.6 });
     var matTampa = new THREE.MeshStandardMaterial({ color: 0x15141a, roughness: 0.8, metalness: 0.08 });
 
     function p(x, y) { return new THREE.Vector2(x, y); }
@@ -215,8 +243,11 @@
 
     function aplicarCor() {
       matCorpo.needsUpdate = true;
-      matMetal.color.setHex(CORES[cor].metal);
-      desenharArte();
+      matMetal.color.setHex(FOTOS[cor].metal);
+      tampa.visible = (cor === 'preta');
+      var etiqueta = document.querySelector('[data-caneca-etiqueta]');
+      if (etiqueta) etiqueta.textContent = FOTOS[cor].etiqueta + ' · arte de uma turma atendida';
+      carregarFoto(cor);
     }
 
     /* ---------- girar: arraste, teclado e descanso ---------- */

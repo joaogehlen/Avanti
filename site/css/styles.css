@@ -584,6 +584,14 @@ a { color: inherit; }
 }
 .caneca3d__cores { display: flex; flex-wrap: wrap; gap: 10px; }
 .caneca3d__cores[hidden] { display: none; }
+.caneca3d__etiqueta {
+  padding: 0.35rem 0.6rem;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-stretch: 88%;
+}
 .caneca3d__dica { font-size: 0.9375rem; font-weight: 600; color: var(--tinta-3); }
 
 /* ---------- produtos: um muro colado, não uma grade de cards ---------- */
