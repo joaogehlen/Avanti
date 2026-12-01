@@ -19,10 +19,11 @@ const REVISAO_PADRAO = '2026-05-20';
    segundo é o generateContent clássico, que funciona em contas mais antigas.
    Se um falhar com erro de modelo ou de rota, o outro é tentado. */
 const CAMINHOS = [
+  { modo: 'generate', modelo: 'gemini-2.5-flash-image' },
+  { modo: 'generate', modelo: 'gemini-2.0-flash-preview-image-generation' },
   { modo: 'interactions', modelo: 'gemini-nano-banana-2.1' },
   { modo: 'interactions', modelo: 'gemini-3.1-flash-image' },
-  { modo: 'generate', modelo: 'gemini-2.5-flash-image' },
-  { modo: 'generate', modelo: 'gemini-2.0-flash-preview-image-generation' }
+  { modo: 'generate', modelo: 'gemini-2.5-flash-image-preview' }
 ];
 
 const TIPOS_ACEITOS = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
@@ -210,6 +211,8 @@ module.exports = async function handler(req, res) {
     : CAMINHOS;
 
   let ultimoErro = null;
+  let semPlano = false;   // modelo existe, mas não está liberado para esta conta
+  let ocupado = false;    // excesso de uso de verdade
 
   for (let i = 0; i < forcado.length; i++) {
     const tentativa = forcado[i];
@@ -236,13 +239,11 @@ module.exports = async function handler(req, res) {
         const mensagem = (json && json.error && json.error.message) || texto.slice(0, 200);
         ultimoErro = tentativa.modo + ' ' + tentativa.modelo + ' → HTTP ' + resposta.status + ': ' + mensagem;
         console.error('[amostra] ' + ultimoErro);
-        if (resposta.status === 429) {
-          return responder(res, 502, {
-            erro: 'O gerador está ocupado agora. Tente de novo em alguns minutos.',
-            detalhe: ultimoErro
-          });
-        }
-        continue;   // tenta o próximo caminho
+        // 429 aqui costuma ser "modelo fora do seu plano" (limite de 0 por minuto),
+        // não excesso de uso: vale tentar o próximo da fila do mesmo jeito.
+        if (/limit: 0|not available|upgrade your tier/i.test(mensagem)) semPlano = true;
+        else if (resposta.status === 429) ocupado = true;
+        continue;
       }
 
       const imagem = imagemDaResposta(json, tentativa.modo);
@@ -263,8 +264,14 @@ module.exports = async function handler(req, res) {
     }
   }
 
+  const mensagemFinal = semPlano
+    ? 'O gerador de amostras está fora do ar no momento. Chame a gente no WhatsApp que montamos o layout para você.'
+    : ocupado
+      ? 'O gerador está ocupado agora. Tente de novo em alguns minutos.'
+      : 'Não consegui gerar a amostra agora. Tente de novo ou chame a gente no WhatsApp.';
+
   return responder(res, 502, {
-    erro: 'Não consegui gerar a amostra agora. Tente de novo ou chame a gente no WhatsApp.',
+    erro: mensagemFinal,
     detalhe: ultimoErro || 'nenhuma tentativa respondeu'
   });
 };
