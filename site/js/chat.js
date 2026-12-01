@@ -187,49 +187,35 @@
 
     ocupado = true;
     atualizarBotao();
-    var esperando = daGente('Montando sua amostra… isso leva alguns segundos.');
+    var esperando = daGente('Montando sua amostra…');
 
-    fetch('api/amostra', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ frente: artes.frente, verso: artes.verso, cor: cor, pedido: pedido })
-    })
-      .then(function (r) {
-        // o 413 da Vercel não vem em JSON; ler como texto evita cair no catch genérico
-        return r.text().then(function (texto) {
-          var corpo = {};
-          try { corpo = JSON.parse(texto); } catch (e) {
-            corpo = { erro: r.status === 413
-              ? 'As imagens ficaram grandes demais para o envio. Tente artes menores.'
-              : 'O gerador respondeu de um jeito que não entendi (erro ' + r.status + ').' };
-          }
-          return { ok: r.ok, corpo: corpo };
-        });
-      })
-      .then(function (resposta) {
+    var motor = window.AVANTI_AMOSTRA;
+    if (!motor || !motor.disponivel()) {
+      esperando.remove();
+      daGente('Seu navegador não consegue montar a amostra aqui. Mande as artes no WhatsApp que a gente monta para você.');
+      ocupado = false;
+      atualizarBotao();
+      return;
+    }
+
+    motor.montar({ frente: artes.frente, verso: artes.verso, cor: cor })
+      .then(function (resultado) {
         esperando.remove();
-        if (!resposta.ok || !resposta.corpo.imagem) {
-          // o motivo técnico fica no console: serve para quem mantém o site,
-          // enquanto o visitante lê só a mensagem em português
-          if (resposta.corpo && resposta.corpo.detalhe) {
-            console.warn('[Avanti] gerador recusou:', resposta.corpo.detalhe);
-          }
-          daGente(resposta.corpo && resposta.corpo.erro
-            ? resposta.corpo.erro
-            : 'Não consegui montar a amostra agora. Tente de novo em instantes.');
-          return;
+        mostrarResultado(resultado.imagem);
+        var trocadas = resultado.tintaTrocada || [];
+        if (trocadas.length) {
+          daGente('A arte ' + trocadas.join(' e ') + ' ficaria invisível nessa cor de caneca, então entrou em tinta ' + (cor === 'branca' ? 'escura' : 'clara') + '. Se quiser outra cor de tinta, é só falar no WhatsApp.');
         }
-        mostrarResultado(resposta.corpo.imagem);
       })
-      .catch(function () {
+      .catch(function (erro) {
         esperando.remove();
-        daGente('Não consegui falar com o gerador. Confira sua conexão e tente de novo.');
+        console.warn('[Avanti] falha ao montar a amostra:', erro && erro.message);
+        daGente('Não consegui montar a amostra agora. Recarregue a página e tente de novo, ou mande as artes no WhatsApp.');
       })
       .then(function () {
         ocupado = false;
         atualizarBotao();
-      });
-  });
+      });  });
 
   /* ---------- abrir e fechar ---------- */
   var devolverFoco = null;
@@ -242,7 +228,7 @@
     if (!conversa.children.length) {
       daGente('Oi! Eu monto uma amostra da sua caneca aqui mesmo.');
       daGente('Mande a arte da frente e a do verso, escolha a cor e eu devolvo a amostra pronta para aprovar.');
-      daGente('As imagens vão para o gerador de imagens do Google só para montar a amostra, e a Avanti não guarda nenhuma.');
+      daGente('Tudo acontece aqui no seu aparelho: as imagens não são enviadas para ninguém.');
     }
     var primeiro = raiz.querySelector('[data-chat-slot]');
     if (primeiro) primeiro.focus();

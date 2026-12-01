@@ -36,26 +36,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // as funções de /api/ rodam aqui também, para o chat funcionar no servidor local
-  // (na Vercel elas sobem sozinhas, a partir da pasta api/ na raiz)
-  if (pathname.startsWith('/api/')) {
-    const nome = pathname.slice(5).replace(/[^a-zA-Z0-9_-]/g, '');
-    const modulo = path.join(__dirname, 'api', nome + '.js');
-    if (nome && fs.existsSync(modulo)) {
-      try {
-        require(modulo)(req, res);
-      } catch (erro) {
-        console.error('[api] ' + nome + ':', erro);
-        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ erro: 'Falha na função local: ' + erro.message }));
-      }
-      return;
-    }
-    res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ erro: 'Função não encontrada: ' + pathname }));
-    return;
-  }
-
   if (pathname.endsWith('/')) pathname += 'index.html';
 
   // impede sair da pasta do site
@@ -85,10 +65,5 @@ server.listen(PORT, () => {
   console.log('  Avanti rodando em  ->  http://localhost:' + PORT);
   console.log('  Pasta servida:         ' + ROOT);
   console.log('  Ctrl+C para parar.');
-  if (!process.env.GEMINI_API_KEY) {
-    console.log('');
-    console.log('  Atenção: GEMINI_API_KEY não definida. O chat da amostra vai responder');
-    console.log('  que o gerador está desligado. Para testar: GEMINI_API_KEY=... npm start');
-  }
   console.log('');
 });

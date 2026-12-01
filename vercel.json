@@ -40,10 +40,5 @@
         }
       ]
     }
-  ],
-  "functions": {
-    "api/amostra.js": {
-      "maxDuration": 60
-    }
-  }
+  ]
 }

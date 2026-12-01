@@ -162,7 +162,7 @@ o mesmo nome de arquivo e o site continua funcionando.
   JavaScript os botões somem e a foto aparece inteira.
 - **O chat monta a amostra da caneca.** O ícone no canto da tela abre um chat onde o visitante
   manda a arte da frente e a do verso, escolhe a cor e recebe a amostra virtual pronta, para
-  baixar e aprovar. Quem gera a imagem é o Gemini, chamado pela função `api/amostra.js`.
+  baixar e aprovar. A montagem é em 3D, no próprio navegador, sem IA e sem servidor.
   Detalhes em "Chat da amostra" mais abaixo.
 - **O banner da abertura é um muro que dá para pintar.** Em `site/js/muro3d.js`, o three.js
   (WebGL) desenha a arte da marca e deixa o visitante passar o spray com o cursor ou o dedo:
@@ -193,49 +193,38 @@ o mesmo nome de arquivo e o site continua funcionando.
 ## Chat da amostra
 
 O ícone no canto da tela abre o chat. O visitante manda duas imagens (frente e verso),
-escolhe entre caneca preta e branca, e recebe a amostra virtual montada.
+escolhe entre caneca preta e branca e recebe a amostra virtual pronta, para baixar em .jpg
+e mandar no WhatsApp.
 
-**Quem gera a imagem é o Gemini**, pelo modelo de imagem (o padrão é `gemini-nano-banana-2.1`).
-A chamada sai de `api/amostra.js`, uma função serverless, e nunca do navegador: é o único jeito
-de a chave não ficar visível no código-fonte para qualquer visitante.
+**Não há IA nem servidor nisso.** A amostra é montada em `site/js/amostra3d.js`, com three.js,
+no próprio navegador: a caneca é o modelo 3D do fabricante e as artes entram como textura,
+exatamente como vieram. Isso importa: a amostra existe para o cliente responder "layout 100%
+aprovado", e uma IA generativa redesenharia nomes e brasões.
 
-### Ligar o gerador
+Custo zero, resultado igual toda vez, funciona offline depois de carregado, e nenhuma imagem
+sai do aparelho de quem acessa.
 
-1. Crie uma chave em [aistudio.google.com](https://aistudio.google.com) (a geração de imagem
-   costuma exigir conta com faturamento ativo; confirme no painel da sua conta).
-2. Na Vercel, em *Settings → Environment Variables*, crie:
+### O que o motor faz com a arte
 
-```
-GEMINI_API_KEY = sua-chave
-```
+1. **Tira o fundo liso.** A varredura sai das bordas para dentro, então o branco de dentro do
+   desenho (letras vazadas, olhos de um mascote) continua lá. Arte com fundo transparente passa
+   direto.
+2. **Troca a tinta quando a arte sumiria.** Arte escura em caneca preta vira tinta clara, como
+   o impressor faria. A forma não muda, só a cor, e só quando mais de 65% da arte ficaria
+   invisível. O chat avisa quando isso acontece.
+3. **Aplica na caneca e rende frente e verso**, montando a folha 1200x1600 com o cabeçalho,
+   "AMOSTRA VIRTUAL" e o bloco "O que verificar na arte".
 
-3. Opcionais, se um dia o modelo mudar de nome: `GEMINI_MODEL` e `GEMINI_REVISION`.
-4. Faça um novo deploy para a variável valer.
+Para mexer no enquadramento, nos rótulos ou no texto de conferência, tudo está em
+`site/js/amostra3d.js`: a função `montarFolha` desenha a folha e `pintarTextura` posiciona as
+artes no corpo.
 
-Sem a variável, o chat continua abrindo e responde que o gerador está desligado, com um convite
-para chamar no WhatsApp. Nada quebra.
+### Se um dia quiser IA de verdade
 
-### Testar na sua máquina
-
-```bash
-GEMINI_API_KEY=sua-chave npm start
-```
-
-O `dev-server.js` roda a função de `api/` igual à Vercel, então o chat funciona local.
-Sem a variável, ele avisa na partida.
-
-### Mexer no resultado
-
-O texto que descreve a caneca e a composição da amostra é a constante `PROMPT`, no topo de
-`api/amostra.js`. É lá que se ajusta o enquadramento, os rótulos "FRENTE" e "VERSO" ou o
-acabamento. A função também manda uma foto da caneca junto (`site/img/caneca3.jpg`), para o
-modelo não inventar outro formato.
-
-### O que o visitante precisa saber
-
-As imagens vão para o Google para a amostra ser gerada. A página diz isso em dois lugares: na
-abertura do chat e abaixo do botão. A Avanti não guarda nenhuma imagem: a função não grava nada
-em disco nem em banco.
+O caminho já foi testado e desfeito: o Gemini recusou no plano gratuito ("limit: 0 input tokens
+per minute on Free Tier"), e geração de imagem exige faturamento ativo. O commit `9752537` tem a
+função serverless pronta, se um dia valer a pena. Mesmo assim, IA serve melhor para sugerir arte
+nova do que para montar a amostra de aprovação.
 
 ## Publicar na Vercel
 
@@ -290,7 +279,6 @@ Ele pede login no primeiro uso e faz o deploy direto da pasta, sem passar pelo G
 ```
 Avanti/
 ├── vercel.json            ← config do deploy (outputDirectory, cache, headers)
-├── api/amostra.js         ← função serverless que fala com o Gemini
 ├── dev-server.js          ← servidor local (NÃO vai pro ar)
 ├── site/                  ← o site em si (é isso que vai pro ar)
 │   ├── index.html
@@ -299,7 +287,8 @@ Avanti/
 │   ├── js/main.js         ← tema, menu mobile, placeholders
 │   ├── js/instagram.js    ← posts fixados + carrossel
 │   ├── js/muro3d.js       ← muro pintável em WebGL (three.js)
-│   ├── js/chat.js         ← chat que monta a amostra da caneca
+│   ├── js/chat.js         ← chat que recebe as artes
+│   ├── js/amostra3d.js    ← monta a amostra em 3D (three.js)
 │   ├── img/               ← imagens otimizadas
 │   ├── img/instagram/     ← recortes quadrados dos posts
 │   ├── vendor/swiper/     ← Swiper 11 (MIT)
