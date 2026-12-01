@@ -23,7 +23,7 @@
   var formulario = raiz.querySelector('[data-chat-form]');
   var campoPedido = raiz.querySelector('[data-chat-pedido]');
   var botaoEnviar = raiz.querySelector('[data-chat-enviar]');
-  var LIMITE = 5 * 1024 * 1024;
+  var LIMITE = 10 * 1024 * 1024;   // o arquivo que a pessoa escolhe; depois ele é reduzido
 
   var artes = { frente: null, verso: null };
   var cor = 'preta';
@@ -46,26 +46,67 @@
   /* ---------- artes ---------- */
   function nomeDoLado(lado) { return lado === 'frente' ? 'frente' : 'verso'; }
 
+  // o envio precisa caber no limite de 4,5 MB da Vercel, então a imagem é
+  // reduzida aqui mesmo. 1400px de lado maior já é mais do que a amostra usa.
+  function encolher(dataUrl, tipoOriginal) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        var lado = Math.max(img.width, img.height);
+        var escala = Math.min(1, 1400 / lado);
+        var tela = document.createElement('canvas');
+        tela.width = Math.round(img.width * escala);
+        tela.height = Math.round(img.height * escala);
+        var ctx = tela.getContext('2d');
+        ctx.drawImage(img, 0, 0, tela.width, tela.height);
+
+        // PNG preserva fundo transparente; se ficar pesado, cai para JPG
+        var saida = null;
+        if (tipoOriginal === 'image/png') {
+          saida = tela.toDataURL('image/png');
+          if (saida.length > 1.4 * 1024 * 1024) saida = null;
+        }
+        if (!saida) saida = tela.toDataURL('image/jpeg', 0.84);
+        if (saida.length > 1.4 * 1024 * 1024) {
+          var menor = document.createElement('canvas');
+          menor.width = Math.round(tela.width * 0.75);
+          menor.height = Math.round(tela.height * 0.75);
+          menor.getContext('2d').drawImage(tela, 0, 0, menor.width, menor.height);
+          saida = menor.toDataURL('image/jpeg', 0.78);
+        }
+        resolve(saida);
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = dataUrl;
+    });
+  }
+
   function guardarArte(lado, arquivo) {
     if (!/^image\//.test(arquivo.type)) {
       daGente('Esse arquivo não é imagem. Mande um JPG, PNG ou WEBP.');
       return;
     }
     if (arquivo.size > LIMITE) {
-      daGente('A arte da ' + nomeDoLado(lado) + ' tem mais de 5 MB. Mande uma menor.');
+      daGente('A arte da ' + nomeDoLado(lado) + ' tem mais de 10 MB. Mande uma menor.');
       return;
     }
     var leitor = new FileReader();
     leitor.onload = function () {
-      artes[lado] = leitor.result;
-      var slot = raiz.querySelector('[data-chat-slot="' + lado + '"]');
-      if (slot) {
-        slot.classList.add('is-cheio');
-        slot.style.backgroundImage = 'url(' + leitor.result + ')';
-        var rotulo = slot.querySelector('[data-rotulo]');
-        if (rotulo) rotulo.textContent = nomeDoLado(lado) + ' ✓';
-      }
-      atualizarBotao();
+      encolher(leitor.result, arquivo.type).then(function (reduzida) {
+        if (!reduzida) {
+          daGente('Não consegui abrir essa imagem. Tente outra.');
+          return;
+        }
+        artes[lado] = reduzida;
+        var slot = raiz.querySelector('[data-chat-slot="' + lado + '"]');
+        if (slot) {
+          slot.classList.add('is-cheio');
+          slot.style.backgroundImage = 'url(' + reduzida + ')';
+          var rotulo = slot.querySelector('[data-rotulo]');
+          if (rotulo) rotulo.textContent = nomeDoLado(lado) + ' ✓';
+        }
+        atualizarBotao();
+      });
     };
     leitor.readAsDataURL(arquivo);
   }
@@ -154,7 +195,16 @@
       body: JSON.stringify({ frente: artes.frente, verso: artes.verso, cor: cor, pedido: pedido })
     })
       .then(function (r) {
-        return r.json().then(function (corpo) { return { ok: r.ok, corpo: corpo }; });
+        // o 413 da Vercel não vem em JSON; ler como texto evita cair no catch genérico
+        return r.text().then(function (texto) {
+          var corpo = {};
+          try { corpo = JSON.parse(texto); } catch (e) {
+            corpo = { erro: r.status === 413
+              ? 'As imagens ficaram grandes demais para o envio. Tente artes menores.'
+              : 'O gerador respondeu de um jeito que não entendi (erro ' + r.status + ').' };
+          }
+          return { ok: r.ok, corpo: corpo };
+        });
       })
       .then(function (resposta) {
         esperando.remove();
