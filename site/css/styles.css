@@ -517,9 +517,7 @@ a { color: inherit; }
   margin-top: 6px;
 }
 .kit__controle[hidden] { display: none; }
-.kit__controle button,
-.caneca3d__cores button,
-.caneca3d__acoes button {
+.kit__controle button {
   min-height: 48px;
   padding: 0.3em 0.8em 0.16em;
   font-family: var(--f-cartaz);
@@ -533,12 +531,8 @@ a { color: inherit; }
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
-.kit__controle button:hover,
-.caneca3d__cores button:hover,
-.caneca3d__acoes button:hover { background: rgba(18, 16, 20, 0.08); }
-.kit__controle button[aria-pressed="true"],
-.caneca3d__cores button[aria-pressed="true"],
-.caneca3d__acoes .caneca3d__principal { background: var(--tinta); color: var(--papel); }
+.kit__controle button:hover { background: rgba(18, 16, 20, 0.08); }
+.kit__controle button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
 .kit__chamada {
   font-family: var(--f-cartaz);
   font-size: clamp(1.5rem, 2vw, 1.9rem);
@@ -555,61 +549,6 @@ a { color: inherit; }
   min-height: 2.9em;
   max-width: 44ch;
 }
-
-/* ---------- caneca em 3D ---------- */
-.caneca3d__palco {
-  grid-column: 1 / span 4;
-  grid-row: 1;
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 5 / 6;
-  max-height: 440px;
-  background-color: var(--papel-velho);
-  touch-action: pan-y; /* arrastar gira a caneca, mas a página continua rolando */
-}
-.caneca3d__foto { width: 100%; height: 100%; }
-.caneca3d__foto img { width: 100%; height: 100%; object-fit: cover; }
-.caneca3d__palco.is-3d { cursor: grab; }
-.caneca3d__palco.is-3d .caneca3d__foto { display: none; }
-.caneca3d__palco.is-girando { cursor: grabbing; }
-.caneca3d__tela { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-.caneca3d__texto {
-  grid-column: 5 / span 8;
-  grid-row: 1;
-  align-self: center;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  padding: clamp(28px, 3.2vw, 46px);
-}
-.caneca3d__cores { display: flex; flex-wrap: wrap; gap: 10px; }
-.caneca3d__cores[hidden] { display: none; }
-.caneca3d__etiqueta {
-  padding: 0.35rem 0.6rem;
-  background: var(--tinta);
-  color: var(--papel);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  font-stretch: 88%;
-}
-.caneca3d__acoes { display: flex; flex-wrap: wrap; gap: 10px; }
-.caneca3d__acoes[hidden] { display: none; }
-.caneca3d__estado { font-size: 0.875rem; line-height: 1.45; color: var(--tinta-3); max-width: 44ch; }
-/* o campo de arquivo existe para leitores de tela e para o teclado, mas quem aparece é o botão */
-.visualmente-oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.caneca3d__dica { font-size: 0.9375rem; font-weight: 600; color: var(--tinta-3); }
 
 /* ---------- produtos: um muro colado, não uma grade de cards ---------- */
 .produto {
@@ -977,6 +916,192 @@ a { color: inherit; }
   color: var(--muro-fg-2);
 }
 
+/* ---------- chat da amostra ----------
+   Um cartaz colado no canto: papel, tarja preta e tinta.
+   O roxo fica reservado para o que leva ao WhatsApp. */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chat-botao {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 41;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  background-color: var(--papel);
+  background-image: var(--grao-papel);
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  cursor: pointer;
+  transform: rotate(2deg);
+  box-shadow: var(--sombra-cartaz);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.chat-botao:hover { transform: rotate(0deg) translateY(-2px); }
+
+.chat {
+  position: fixed;
+  right: 16px;
+  bottom: 152px;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(620px, calc(100vh - 180px));
+  background-color: var(--papel);
+  background-image: var(--grao-papel);
+  color: var(--tinta);
+  box-shadow: var(--sombra-cartaz);
+}
+.chat[hidden] { display: none; }
+
+.chat__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 10px;
+}
+.chat__fechar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.chat__conversa {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 14px 14px;
+  margin: 0;
+  list-style: none;
+}
+.chat__msg {
+  max-width: 92%;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.chat__msg--gente { align-self: flex-start; background: var(--papel-velho); }
+.chat__msg--visitante { align-self: flex-end; background: var(--tinta); color: var(--papel); }
+
+.chat__resultado { display: flex; flex-direction: column; gap: 10px; }
+.chat__resultado img { width: 100%; height: auto; display: block; }
+.chat__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat__baixar,
+.chat__zap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.chat__baixar { border: 2px solid var(--tinta); color: var(--tinta); }
+.chat__zap { background: var(--acao); color: var(--acao-tinta); }
+
+.chat__composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-top: 2px solid var(--tinta);
+}
+.chat__artes { display: flex; gap: 10px; }
+.chat__slot {
+  flex: 1;
+  min-height: 86px;
+  display: grid;
+  place-items: end center;
+  padding: 8px;
+  background-color: var(--papel-velho);
+  background-size: cover;
+  background-position: center;
+  border: 2px dashed var(--tinta);
+  color: var(--tinta);
+  font-family: var(--f-cartaz);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.chat__slot.is-cheio { border-style: solid; }
+.chat__slot.is-cheio span {
+  padding: 2px 6px;
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.chat__cores { display: flex; gap: 8px; }
+.chat__cores button {
+  min-height: 40px;
+  padding: 0.2em 0.7em 0.1em;
+  font-family: var(--f-cartaz);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+  color: var(--tinta);
+  background: transparent;
+  border: 2px solid var(--tinta);
+  cursor: pointer;
+}
+.chat__cores button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+
+.chat__pedido {
+  width: 100%;
+  padding: 10px;
+  font-family: var(--f-texto);
+  font-size: 0.9375rem;
+  color: var(--tinta);
+  background: var(--papel-velho);
+  border: 2px solid var(--linha-papel);
+  resize: vertical;
+}
+.chat__pedido:focus-visible { border-color: var(--tinta); }
+
+.chat__gerar {
+  min-height: 50px;
+  font-family: var(--f-cartaz);
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--papel);
+  background: var(--tinta);
+  border: 2px solid var(--tinta);
+  cursor: pointer;
+}
+.chat__gerar:disabled { opacity: 0.45; cursor: not-allowed; }
+.chat__aviso { font-size: 0.75rem; line-height: 1.4; color: var(--tinta-3); }
+
+@media (max-width: 639px) {
+  .chat {
+    right: 8px;
+    left: 8px;
+    bottom: 146px;
+    width: auto;
+    max-height: calc(100vh - 170px);
+  }
+}
+
 /* ---------- WhatsApp flutuante (só em telas menores) ---------- */
 .zap-flutuante {
   position: fixed;
@@ -1022,8 +1147,6 @@ a { color: inherit; }
   .kit__texto { grid-column: 1 / span 12; grid-row: 1; margin: 0 12px; }
   .kit__foto { grid-column: 1 / span 12; grid-row: 2; max-height: none; margin-top: -28px; }
 
-  .caneca3d__palco { grid-column: 1 / span 12; grid-row: 1; aspect-ratio: 4 / 3; max-height: 320px; }
-  .caneca3d__texto { grid-column: 1 / span 12; grid-row: 2; margin: -40px 12px 0; }
   .produtos__cabeca { grid-column: 1 / span 12; grid-row: 1; margin: 0; }
   .produto--moletons { grid-column: 1 / span 12; grid-row: 2; }
   .produto--moletons .produto__foto { aspect-ratio: 4 / 3; }

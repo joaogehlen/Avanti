@@ -67,7 +67,6 @@
 
   <nav class="menu-mobile" id="menu-mobile" aria-label="Navegação mobile" hidden>
     <a href="#kit">A arte no kit</a>
-    <a href="#caneca">Caneca em 3D</a>
     <a href="#produtos">Produtos</a>
     <a href="#trabalhos">Trabalhos</a>
     <a href="#garantias">Garantias</a>
@@ -134,33 +133,6 @@
       </div>
       <p class="kit__legenda" aria-live="polite" data-kit-legenda>A mesma arte da arara no moletom, na caneca e no tirante da turma.</p>
       <p class="kit__chamada">Monte o kit da sua turma com a gente</p>
-    </div>
-  </section>
-
-  <!-- ============ CANECA EM 3D ============ -->
-  <section class="muro-largura muro secao caneca3d" id="caneca">
-    <div class="cartaz caneca3d__palco" data-caneca-palco>
-      <figure class="caneca3d__foto">
-        <img src="img/caneca3.jpg" alt="Caneca preta Terceirão 2026 com ampulheta desenhada e o nome Dani" width="1000" height="1333" loading="lazy">
-      </figure>
-    </div>
-
-    <div class="cartaz caneca3d__texto rasgo-esq">
-      <h2 class="tarja">Veja a sua arte na caneca.</h2>
-      <p class="texto-grande">Envie a arte da sua turma e ela aparece aqui impressa na caneca, em serigrafia, do jeito que sai da produção. Gire para conferir frente e verso e baixe a amostra para aprovar.</p>
-      <div class="caneca3d__cores" role="group" aria-label="Cor da caneca" data-caneca-cor hidden>
-        <button type="button" data-cor="preta" aria-pressed="true">Preta</button>
-        <button type="button" data-cor="branca" aria-pressed="false">Branca</button>
-      </div>
-      <div class="caneca3d__acoes" data-caneca-acoes hidden>
-        <button type="button" class="caneca3d__principal" data-caneca-enviar>Enviar sua arte</button>
-        <button type="button" data-caneca-baixar hidden>Baixar amostra (.jpg)</button>
-        <input type="file" accept="image/*" class="visualmente-oculto" data-caneca-arquivo>
-      </div>
-      <p class="caneca3d__estado" data-caneca-estado>A imagem fica no seu aparelho: nada é enviado para a gente.</p>
-      <p class="caneca3d__dica" data-caneca-dica hidden>Arraste para girar. No teclado, use as setas.</p>
-      <p class="caneca3d__etiqueta" data-caneca-etiqueta>Padrão de grafite da Avanti, impresso em volta</p>
-      <p class="kit__chamada">A arte da sua turma entra no lugar dessa</p>
     </div>
   </section>
 
@@ -431,7 +403,6 @@
       <nav class="rodape__coluna" aria-label="Na página">
         <h2>Na página</h2>
         <a href="#kit">A arte no kit</a>
-        <a href="#caneca">Caneca em 3D</a>
         <a href="#produtos">Produtos</a>
         <a href="#trabalhos">Trabalhos</a>
         <a href="#garantias">Garantias</a>
@@ -464,6 +435,47 @@
   </div>
 </footer>
 
+<!-- ============ CHAT DA AMOSTRA ============ -->
+<button class="chat-botao" type="button" data-chat-abrir aria-expanded="false" aria-controls="chat-amostra">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5c0 4-3.8 7.2-8.5 7.2-1 0-2-.15-2.9-.42L4 20l1.3-3.6C4.2 15.1 3.5 13.4 3.5 11.5c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2Z"/><path d="M8.5 10.5h7M8.5 13h4"/></svg>
+  <span class="visualmente-oculto">Montar a amostra da sua caneca</span>
+</button>
+
+<section class="chat" id="chat-amostra" data-chat hidden aria-label="Montar a amostra da sua caneca">
+  <header class="chat__topo">
+    <h2 class="tarja tarja--pequena">Monte sua caneca</h2>
+    <button class="chat__fechar" type="button" data-chat-fechar aria-label="Fechar o chat">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <ol class="chat__conversa" data-chat-conversa aria-live="polite"></ol>
+
+  <form class="chat__composer" data-chat-form>
+    <div class="chat__artes">
+      <button class="chat__slot" type="button" data-chat-slot="frente">
+        <span data-rotulo>frente</span>
+      </button>
+      <button class="chat__slot" type="button" data-chat-slot="verso">
+        <span data-rotulo>verso</span>
+      </button>
+      <input type="file" accept="image/png,image/jpeg,image/webp" class="visualmente-oculto" data-chat-arquivo="frente" aria-label="Arte da frente">
+      <input type="file" accept="image/png,image/jpeg,image/webp" class="visualmente-oculto" data-chat-arquivo="verso" aria-label="Arte do verso">
+    </div>
+
+    <div class="chat__cores" role="group" aria-label="Cor da caneca">
+      <button type="button" data-chat-cor="preta" aria-pressed="true">Preta</button>
+      <button type="button" data-chat-cor="branca" aria-pressed="false">Branca</button>
+    </div>
+
+    <label class="visualmente-oculto" for="chat-pedido">Detalhes do pedido</label>
+    <textarea id="chat-pedido" class="chat__pedido" rows="2" data-chat-pedido placeholder="Nome da turma, cores, algum detalhe…"></textarea>
+
+    <button class="chat__gerar" type="submit" data-chat-enviar disabled>Gerar amostra</button>
+    <p class="chat__aviso">Para montar a amostra, suas imagens são enviadas ao gerador de imagens do Google. A Avanti não guarda nenhuma delas.</p>
+  </form>
+</section>
+
 <a class="zap-flutuante" data-wa href="https://wa.me/5551999268517" target="_blank" rel="noopener" aria-label="Fazer orçamento pelo WhatsApp">
   <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.03 2A9.93 9.93 0 0 0 3.4 17.03L2.05 22l5.1-1.33A9.93 9.93 0 1 0 12.03 2Zm0 1.8a8.13 8.13 0 1 1-4.14 15.12l-.3-.18-3.03.79.81-2.95-.19-.31A8.13 8.13 0 0 1 12.03 3.8Zm4.66 10.3c-.25-.13-1.48-.73-1.71-.81-.23-.09-.4-.13-.56.12-.17.25-.65.81-.79.98-.15.16-.29.18-.54.06-.25-.13-1.06-.39-2.01-1.24-.74-.66-1.24-1.48-1.39-1.73-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.13.17 1.76 2.69 4.26 3.77.6.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.48-.6 1.69-1.19.21-.58.21-1.08.15-1.19-.06-.11-.23-.17-.48-.29Z"/></svg>
 </a>
@@ -471,7 +483,7 @@
 <script src="js/main.js"></script>
 <script src="vendor/swiper/swiper-bundle.min.js"></script>
 <script src="js/instagram.js"></script>
+<script src="js/chat.js" defer></script>
 <script type="module" src="js/muro3d.js"></script>
-<script type="module" src="js/caneca3d.js"></script>
 </body>
 </html>

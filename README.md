@@ -160,24 +160,10 @@ o mesmo nome de arquivo e o site continua funcionando.
 - **"Uma arte. O kit inteiro."** Os botões Kit / Moletom / Caneca / Tirante dão zoom na
   mesma foto real (`moletom.jpg`), onde a arte da arara aparece nos três produtos. Sem
   JavaScript os botões somem e a foto aparece inteira.
-- **A caneca da seção "Gire e veja de perto" é 3D de verdade.** Em `site/js/caneca3d.js`, o
-  three.js monta a caneca seguindo o modelo do fabricante (parede reta, lábio rolado na
-  boca, base escalonada e alça de vareta presa por dois discos).
-
-  **O visitante envia a própria arte.** O botão "Enviar sua arte" abre o seletor de imagem e
-  o arquivo é processado no navegador, sem sair do aparelho: vira serigrafia de uma cor só,
-  com retícula de pontos a 45°, como na impressão de tela. O programa mede a imagem antes de
-  reticular: arte clara (traço escuro sobre fundo branco) imprime o traço; foto escura, na
-  caneca preta, imprime a luz. Enquanto ninguém envia nada, a caneca usa o grafite da marca
-  (`img/fundo.jpg`). A frente leva a arte e o verso, o logo da Avanti.
-
-  **Amostra virtual em .jpg.** Depois do envio aparece o botão "Baixar amostra", que monta um
-  arquivo 1200x1600 com frente e verso renderizados, o volume da caneca, a cor escolhida e o
-  bloco "O que verificar na arte". É o que a pessoa manda no WhatsApp para aprovar o layout.
-
-  Dá para arrastar com o dedo ou o mouse para girar, usar as setas do teclado e alternar as
-  cores. Sem WebGL, sem o three.js ou com "reduzir movimento", fica a foto que já está no
-  HTML, e o botão de envio nem aparece.
+- **O chat monta a amostra da caneca.** O ícone no canto da tela abre um chat onde o visitante
+  manda a arte da frente e a do verso, escolhe a cor e recebe a amostra virtual pronta, para
+  baixar e aprovar. Quem gera a imagem é o Gemini, chamado pela função `api/amostra.js`.
+  Detalhes em "Chat da amostra" mais abaixo.
 - **O banner da abertura é um muro que dá para pintar.** Em `site/js/muro3d.js`, o three.js
   (WebGL) desenha a arte da marca e deixa o visitante passar o spray com o cursor ou o dedo:
   o grafite acende no rastro e vai secando. Sem ninguém mexendo, uma lata invisível pinta
@@ -203,6 +189,53 @@ o mesmo nome de arquivo e o site continua funcionando.
   links de WhatsApp continuam valendo.
 
 ---
+
+## Chat da amostra
+
+O ícone no canto da tela abre o chat. O visitante manda duas imagens (frente e verso),
+escolhe entre caneca preta e branca, e recebe a amostra virtual montada.
+
+**Quem gera a imagem é o Gemini**, pelo modelo de imagem (o padrão é `gemini-nano-banana-2.1`).
+A chamada sai de `api/amostra.js`, uma função serverless, e nunca do navegador: é o único jeito
+de a chave não ficar visível no código-fonte para qualquer visitante.
+
+### Ligar o gerador
+
+1. Crie uma chave em [aistudio.google.com](https://aistudio.google.com) (a geração de imagem
+   costuma exigir conta com faturamento ativo; confirme no painel da sua conta).
+2. Na Vercel, em *Settings → Environment Variables*, crie:
+
+```
+GEMINI_API_KEY = sua-chave
+```
+
+3. Opcionais, se um dia o modelo mudar de nome: `GEMINI_MODEL` e `GEMINI_REVISION`.
+4. Faça um novo deploy para a variável valer.
+
+Sem a variável, o chat continua abrindo e responde que o gerador está desligado, com um convite
+para chamar no WhatsApp. Nada quebra.
+
+### Testar na sua máquina
+
+```bash
+GEMINI_API_KEY=sua-chave npm start
+```
+
+O `dev-server.js` roda a função de `api/` igual à Vercel, então o chat funciona local.
+Sem a variável, ele avisa na partida.
+
+### Mexer no resultado
+
+O texto que descreve a caneca e a composição da amostra é a constante `PROMPT`, no topo de
+`api/amostra.js`. É lá que se ajusta o enquadramento, os rótulos "FRENTE" e "VERSO" ou o
+acabamento. A função também manda uma foto da caneca junto (`site/img/caneca3.jpg`), para o
+modelo não inventar outro formato.
+
+### O que o visitante precisa saber
+
+As imagens vão para o Google para a amostra ser gerada. A página diz isso em dois lugares: na
+abertura do chat e abaixo do botão. A Avanti não guarda nenhuma imagem: a função não grava nada
+em disco nem em banco.
 
 ## Publicar na Vercel
 
@@ -257,6 +290,7 @@ Ele pede login no primeiro uso e faz o deploy direto da pasta, sem passar pelo G
 ```
 Avanti/
 ├── vercel.json            ← config do deploy (outputDirectory, cache, headers)
+├── api/amostra.js         ← função serverless que fala com o Gemini
 ├── dev-server.js          ← servidor local (NÃO vai pro ar)
 ├── site/                  ← o site em si (é isso que vai pro ar)
 │   ├── index.html
@@ -265,7 +299,7 @@ Avanti/
 │   ├── js/main.js         ← tema, menu mobile, placeholders
 │   ├── js/instagram.js    ← posts fixados + carrossel
 │   ├── js/muro3d.js       ← muro pintável em WebGL (three.js)
-│   ├── js/caneca3d.js     ← caneca 3D que gira (three.js)
+│   ├── js/chat.js         ← chat que monta a amostra da caneca
 │   ├── img/               ← imagens otimizadas
 │   ├── img/instagram/     ← recortes quadrados dos posts
 │   ├── vendor/swiper/     ← Swiper 11 (MIT)
