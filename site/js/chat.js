@@ -209,6 +209,11 @@
       .then(function (resposta) {
         esperando.remove();
         if (!resposta.ok || !resposta.corpo.imagem) {
+          // o motivo técnico fica no console: serve para quem mantém o site,
+          // enquanto o visitante lê só a mensagem em português
+          if (resposta.corpo && resposta.corpo.detalhe) {
+            console.warn('[Avanti] gerador recusou:', resposta.corpo.detalhe);
+          }
           daGente(resposta.corpo && resposta.corpo.erro
             ? resposta.corpo.erro
             : 'Não consegui montar a amostra agora. Tente de novo em instantes.');

@@ -12,9 +12,18 @@
      GEMINI_REVISION  opcional (padrão: 2026-05-20)
    ========================================================= */
 
-const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const MODELO_PADRAO = 'gemini-nano-banana-2.1';
+const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const REVISAO_PADRAO = '2026-05-20';
+
+/* Dois caminhos para a mesma coisa. O primeiro é a API nova de imagem; o
+   segundo é o generateContent clássico, que funciona em contas mais antigas.
+   Se um falhar com erro de modelo ou de rota, o outro é tentado. */
+const CAMINHOS = [
+  { modo: 'interactions', modelo: 'gemini-nano-banana-2.1' },
+  { modo: 'interactions', modelo: 'gemini-3.1-flash-image' },
+  { modo: 'generate', modelo: 'gemini-2.5-flash-image' },
+  { modo: 'generate', modelo: 'gemini-2.0-flash-preview-image-generation' }
+];
 
 const TIPOS_ACEITOS = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
 const LIMITE_BASE64 = 7 * 1024 * 1024;   // ~5 MB de imagem por lado
@@ -154,45 +163,108 @@ module.exports = async function handler(req, res) {
     entrada.splice(3, 0, { type: 'text', text: 'As duas imagens a seguir são as artes do cliente: a primeira é a frente, a segunda é o verso.' });
   }
 
-  try {
-    const resposta = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'x-goog-api-key': chave,
-        'Content-Type': 'application/json',
-        'Api-Revision': process.env.GEMINI_REVISION || REVISAO_PADRAO
-      },
-      body: JSON.stringify({
-        model: process.env.GEMINI_MODEL || MODELO_PADRAO,
-        input: entrada,
-        response_format: { type: 'image', aspect_ratio: '4:5', image_size: '2K' }
-      })
-    });
+  // o texto e as imagens, nos dois formatos de requisição
+  const textoCompleto = instrucoes + (pedido ? '\n\nPedido do cliente: ' + pedido : '');
+  const imagens = entrada.filter(function (p) { return p.type === 'image'; });
+  const textos = entrada.filter(function (p) { return p.type === 'text'; }).map(function (p) { return p.text; });
 
-    const texto = await resposta.text();
-    let json = null;
-    try { json = JSON.parse(texto); } catch (e) { /* resposta não-JSON */ }
-
-    if (!resposta.ok) {
-      const detalhe = (json && (json.error && json.error.message)) || texto.slice(0, 300);
-      console.error('[amostra] gemini respondeu', resposta.status, detalhe);
-      const publico = resposta.status === 429
-        ? 'O gerador está ocupado agora. Tente de novo em alguns minutos.'
-        : 'Não consegui gerar a amostra agora. Tente de novo ou chame a gente no WhatsApp.';
-      return responder(res, 502, { erro: publico });
-    }
-
-    const saida = json && (json.output_image || (json.interaction && json.interaction.output_image));
-    if (!saida || !saida.data) {
-      console.error('[amostra] resposta sem imagem:', texto.slice(0, 300));
-      return responder(res, 502, { erro: 'O gerador respondeu sem imagem. Tente de novo.' });
-    }
-
-    return responder(res, 200, {
-      imagem: 'data:' + (saida.mime_type || 'image/png') + ';base64,' + saida.data
-    });
-  } catch (erro) {
-    console.error('[amostra] falha ao chamar o Gemini:', erro && erro.message);
-    return responder(res, 502, { erro: 'Não consegui falar com o gerador agora. Tente de novo em instantes.' });
+  function corpoInteractions(modelo) {
+    return {
+      model: modelo,
+      input: entrada,
+      response_format: { type: 'image', aspect_ratio: '4:5', image_size: '2K' }
+    };
   }
+
+  function corpoGenerate() {
+    const partes = [];
+    entrada.forEach(function (p) {
+      if (p.type === 'text') partes.push({ text: p.text });
+      else partes.push({ inlineData: { mimeType: p.mime_type, data: p.data } });
+    });
+    return {
+      contents: [{ role: 'user', parts: partes }],
+      generationConfig: { responseModalities: ['IMAGE'] }
+    };
+  }
+
+  function imagemDaResposta(json, modo) {
+    if (modo === 'interactions') {
+      const saida = json && (json.output_image || (json.interaction && json.interaction.output_image));
+      if (saida && saida.data) return { data: saida.data, mime: saida.mime_type || 'image/png' };
+      return null;
+    }
+    const candidatos = json && json.candidates;
+    const partes = candidatos && candidatos[0] && candidatos[0].content && candidatos[0].content.parts;
+    if (!partes) return null;
+    for (let i = 0; i < partes.length; i++) {
+      const bruto = partes[i].inlineData || partes[i].inline_data;
+      if (bruto && bruto.data) return { data: bruto.data, mime: bruto.mimeType || bruto.mime_type || 'image/png' };
+    }
+    return null;
+  }
+
+  // uma conta pode ter só um dos modelos; tenta na ordem e guarda o último erro
+  const forcado = process.env.GEMINI_MODEL
+    ? [{ modo: process.env.GEMINI_MODO === 'generate' ? 'generate' : 'interactions', modelo: process.env.GEMINI_MODEL }]
+    : CAMINHOS;
+
+  let ultimoErro = null;
+
+  for (let i = 0; i < forcado.length; i++) {
+    const tentativa = forcado[i];
+    const url = tentativa.modo === 'interactions'
+      ? BASE + '/interactions'
+      : BASE + '/models/' + tentativa.modelo + ':generateContent';
+
+    try {
+      const resposta = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': chave,
+          'Content-Type': 'application/json',
+          'Api-Revision': process.env.GEMINI_REVISION || REVISAO_PADRAO
+        },
+        body: JSON.stringify(tentativa.modo === 'interactions' ? corpoInteractions(tentativa.modelo) : corpoGenerate())
+      });
+
+      const texto = await resposta.text();
+      let json = null;
+      try { json = JSON.parse(texto); } catch (e) { /* resposta não-JSON */ }
+
+      if (!resposta.ok) {
+        const mensagem = (json && json.error && json.error.message) || texto.slice(0, 200);
+        ultimoErro = tentativa.modo + ' ' + tentativa.modelo + ' → HTTP ' + resposta.status + ': ' + mensagem;
+        console.error('[amostra] ' + ultimoErro);
+        if (resposta.status === 429) {
+          return responder(res, 502, {
+            erro: 'O gerador está ocupado agora. Tente de novo em alguns minutos.',
+            detalhe: ultimoErro
+          });
+        }
+        continue;   // tenta o próximo caminho
+      }
+
+      const imagem = imagemDaResposta(json, tentativa.modo);
+      if (!imagem) {
+        ultimoErro = tentativa.modo + ' ' + tentativa.modelo + ' respondeu sem imagem: ' + texto.slice(0, 200);
+        console.error('[amostra] ' + ultimoErro);
+        continue;
+      }
+
+      console.log('[amostra] gerada por ' + tentativa.modo + ' ' + tentativa.modelo);
+      return responder(res, 200, {
+        imagem: 'data:' + imagem.mime + ';base64,' + imagem.data,
+        gerador: tentativa.modelo
+      });
+    } catch (erro) {
+      ultimoErro = tentativa.modo + ' ' + tentativa.modelo + ' falhou: ' + (erro && erro.message);
+      console.error('[amostra] ' + ultimoErro);
+    }
+  }
+
+  return responder(res, 502, {
+    erro: 'Não consegui gerar a amostra agora. Tente de novo ou chame a gente no WhatsApp.',
+    detalhe: ultimoErro || 'nenhuma tentativa respondeu'
+  });
 };
